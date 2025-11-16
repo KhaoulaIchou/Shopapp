@@ -1,64 +1,39 @@
 package com.example.shopapp.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.example.shopapp.AuthService
+import com.example.shopapp.ui.api.ApiProductsScreen
 import com.example.shopapp.ui.auth.LoginScreen
 import com.example.shopapp.ui.auth.RegisterScreen
 import com.example.shopapp.ui.home.HomeScreen
 import com.example.shopapp.ui.products.ProductsScreen
-import com.example.shopapp.ui.products.ProductsViewModel
+import com.example.shopapp.ui.settings.LanguageViewModel
+import com.example.shopapp.ui.settings.SettingsScreen
 
 @Composable
-fun AppNavHost(
-    navController: NavHostController,
-    authService: AuthService,
-    productsViewModel: ProductsViewModel
-) {
+fun AppNavHost(nav: NavHostController, modifier: Modifier = Modifier) {
+
     NavHost(
-        navController,
-        startDestination = if (authService.getCurrentUser() != null) "home" else "login"
+        navController = nav,
+        startDestination = "login",
+        modifier = modifier
     ) {
-        composable("login") {
-            LoginScreen(
-                authService,
-                onLoginSuccess = {
-                    navController.navigate("home") {
-                        popUpTo("login") { inclusive = true }
-                    }
-                },
-                onNavigateToRegister = { navController.navigate("register") }
-            )
-        }
 
-        composable("register") {
-            RegisterScreen(
-                authService,
-                onRegisterSuccess = {
-                    navController.navigate("home") {
-                        popUpTo("register") { inclusive = true }
-                    }
-                },
-                onNavigateToLogin = { navController.navigate("login") }
-            )
-        }
+        composable("login") { LoginScreen(nav) }
+        composable("register") { RegisterScreen(nav) }
 
-        composable("home") {
-            HomeScreen(
-                authService = authService,
-                onLogout = {
-                    navController.navigate("login") {
-                        popUpTo("home") { inclusive = true }
-                    }
-                },
-                onNavigateToProducts = { navController.navigate("products") }
-            )
-        }
+        composable("home") { HomeScreen() }
 
-        composable("products") {
-            ProductsScreen(vm = productsViewModel)
+        composable("products") { ProductsScreen() }
+
+        composable("api") { ApiProductsScreen() }
+
+        composable("settings") {
+            val vm = androidx.lifecycle.viewmodel.compose.viewModel<LanguageViewModel>()
+            SettingsScreen(vm)
         }
     }
 }
